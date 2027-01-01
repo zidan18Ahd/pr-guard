@@ -9,7 +9,7 @@ QUEUE_NAME = "review_queue"
 
 
 def process_review(review_id: int) -> None:
-    """Fetch a ReviewRun from Postgres, run the LangGraph agent, and update status."""
+    """Fetch a ReviewRun from Postgres, run the LangGraph agent, and save findings."""
     db = SessionLocal()
     try:
         review = db.get(ReviewRun, review_id)
@@ -21,11 +21,13 @@ def process_review(review_id: int) -> None:
         db.commit()
 
         result = run_review_agent(review.diff)
-        print(f" [✓] ReviewRun id={review_id} trace steps: {result['trace_steps']}")
-        print(f" [✓] ReviewRun id={review_id} final findings: {result['final_findings']}")
-
+        review.findings = result["final_findings"]
+        review.trace_steps = result["trace_steps"]
         review.status = "completed"
         db.commit()
+
+        print(f" [✓] ReviewRun id={review_id} trace steps: {result['trace_steps']}")
+        print(f" [✓] ReviewRun id={review_id} saved {len(result['final_findings'])} finding(s)")
     except Exception as exc:
         db.rollback()
         print(f" [x] Error processing ReviewRun id={review_id}: {exc}")
