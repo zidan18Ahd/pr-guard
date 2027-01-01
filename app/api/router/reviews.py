@@ -4,12 +4,13 @@ from sqlalchemy.orm import Session
 
 from app.db import models
 from app.db.session import get_db
+from app.queue.rabbitmq import publish
 from app.schemas.review import ReviewCreate, ReviewResponse
 
 router = APIRouter(prefix="/api/v1/reviews", tags=["reviews"])
 
 
-@router.post("", response_model=ReviewResponse, status_code=201)
+@router.post("", response_model=ReviewResponse, status_code=202)
 def create_review(payload: ReviewCreate, db: Session = Depends(get_db)):
     try:
         review = models.ReviewRun(
@@ -21,6 +22,7 @@ def create_review(payload: ReviewCreate, db: Session = Depends(get_db)):
         db.add(review)
         db.commit()
         db.refresh(review)
+        publish(review.id)
         return review
     except IntegrityError:
         db.rollback()
