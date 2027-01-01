@@ -1,6 +1,6 @@
 # PR Guard :: Async AI Code Review Backend
 
-A production-shaped, event-driven backend that ingests pull request diffs, enforces idempotency and atomic organization quotas, dispatches reviews asynchronously via RabbitMQ, and executes a multi-step **LangGraph** review agent (`parse_diff → review_code → critic_filter`) with findings and trace steps persisted in PostgreSQL.
+A production shaped, event-driven backend that ingests pull request diffs, enforces idempotency and atomic organization quotas, dispatches reviews asynchronously via RabbitMQ, and executes a multi-step **LangGraph** review agent (`parse_diff → review_code → critic_filter`) with findings and trace steps persisted in PostgreSQL.
 
 ## Architecture
 
